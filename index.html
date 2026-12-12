@@ -192,6 +192,22 @@ input[type=range]{width:100%;accent-color:var(--co);min-height:44px}
 .pl li i{font-style:normal;width:1.2em;font-weight:800;color:var(--cy)}
 .pl li.no{color:#7d71a8}.pl li.no i{color:#7d71a8}
 .pl.cur button{background:var(--sun)}
+/* save prompt & settings */
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:#07031acc}
+.modal[hidden]{display:none}
+.box{background:var(--pn);border:2px solid var(--ln);border-radius:24px;padding:24px;max-width:440px;width:100%;display:grid;gap:14px;box-shadow:0 30px 60px #000a}
+.box h3{font-size:28px;color:var(--sun)}
+.box p{margin:0;color:var(--mut)}
+.box .row{display:flex;gap:10px;flex-wrap:wrap}
+.box .row button{flex:1 1 160px}
+.sw2{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--bg);border-radius:14px;padding:12px 14px;font-weight:800}
+.tog{width:58px;height:34px;min-height:34px;padding:0;border-radius:17px;background:var(--ln);position:relative;flex:none}
+.tog::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
+.tog[aria-checked=true]{background:var(--co)}
+.tog[aria-checked=true]::after{left:28px}
+@media(prefers-reduced-motion:reduce){.tog::after{transition:none}}
+#smsg{min-height:1.4em;margin:0;font-weight:700;color:var(--sun)}
+#savebadge{font-size:13px}
 footer{border-top:1px solid var(--ln);color:var(--mut)}
 footer p{margin:0 0 6px;max-width:80ch}
 </style>
@@ -200,7 +216,7 @@ footer p{margin:0 0 6px;max-width:80ch}
 <header class="top"><div class="in">
   <a class="brand" href="#play"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="11" fill="#ff7a59"/><path d="M17 6a11 11 0 0 1 0 22a9 11 0 0 0 0-22z" fill="#d9563a"/><ellipse cx="17" cy="18" rx="16" ry="5" fill="none" stroke="#ffd65a" stroke-width="2.5" transform="rotate(-18 17 18)"/></svg>GameGalaxy</a>
   <nav><a href="#play">Play</a><a href="#discover">Discover</a><a href="#boards">Leaderboards</a><a href="#avatar">Avatar</a><a href="#create">Make</a><a href="#plans">Plans</a></nav>
-  <div class="me"><button id="dustbtn" type="button" aria-label="Stardust balance"></button><button id="planbtn" type="button">Plan: <b id="chipn">Free</b></button><button id="avbtn" type="button" aria-label="Edit your avatar"></button></div>
+  <div class="me"><button id="dustbtn" type="button" aria-label="Stardust balance"></button><button id="planbtn" type="button">Plan: <b id="chipn">Free</b></button><button id="avbtn" type="button" aria-label="Edit your avatar"></button><button id="setbtn" type="button">Settings</button></div>
 </div></header>
 
 <main>
@@ -303,15 +319,29 @@ What is the closest star to Earth? | The Sun | Sirius | Polaris | Vega</textarea
 </div></section>
 </main>
 
+<div class="modal" id="ask" role="dialog" aria-modal="true" aria-labelledby="askh"><div class="box">
+  <h3 id="askh">Save your progress?</h3>
+  <p>GameGalaxy can save your scores, Stardust, avatar, plan, likes and the games you make on this device, so they're here next time.</p>
+  <div class="row"><button type="button" id="askyes">Save my progress</button><button type="button" class="ghost" id="askno">Play without saving</button></div>
+  <p class="small">We ask every time you open GameGalaxy. You can change this any time in Settings.</p>
+</div></div>
+<div class="modal" id="sets" role="dialog" aria-modal="true" aria-labelledby="setsh" hidden><div class="box">
+  <h3 id="setsh">Settings</h3>
+  <div class="sw2"><span>Save my progress<br><span class="small" id="savebadge"></span></span><button type="button" class="tog" id="savetog" role="switch" aria-checked="true" aria-label="Save my progress"></button></div>
+  <div class="row"><button type="button" class="ghost" id="erase">Erase saved progress</button></div>
+  <p id="smsg" role="status"></p>
+  <div class="row"><button type="button" id="setclose">Done</button></div>
+</div></div>
 <footer class="band"><div class="in">
-  <p><b style="color:var(--ink)">GameGalaxy prototype.</b> Payments, accounts and shared leaderboards need a real backend. For now, scores, Stardust, your avatar, plans and the games you make are saved in this browser only.</p>
+  <p><b style="color:var(--ink)">GameGalaxy prototype.</b> Payments, accounts and shared leaderboards need a real backend. For now, scores, Stardust, your avatar, plans and the games you make are saved on this device when "Save my progress" is on.</p>
 </div></footer>
 
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store={get(k,d){try{const v=localStorage.getItem('gg.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('gg.'+k,JSON.stringify(v))}catch(e){}}};
+let saving=true;
+const store={get(k,d){try{const v=localStorage.getItem('gg.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){if(!saving)return;try{localStorage.setItem('gg.'+k,JSON.stringify(v))}catch(e){}}};
 const rnd=n=>Math.floor(Math.random()*n);
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -733,7 +763,25 @@ $('#mine').addEventListener('click',e=>{const p=e.target.closest('[data-play]'),
  if(d){mine=mine.filter(g=>g.id!==d.dataset.del);store.set('mine',mine);renderMine();renderGrid();if(sel&&sel.id===d.dataset.del)select('star');if(bTab===d.dataset.del)bTab='star';renderBoard()}});
 
 /* ---------- boot ---------- */
-function start(data){syncForm();renderMe();renderWeeks();renderPlans();renderMine();renderAvatar();renderBoard();select((data&&data.sel)||'star');renderGrid()}
+/* ---------- saving setting ---------- */
+function saveAll(){store.set('plan',plan);store.set('mine',mine);store.set('owned',owned);store.set('likes',liked);store.set('dust',dust);store.set('items',items);store.set('av',av);store.set('scores',scores);if(myName)store.set('name',myName)}
+function setSaving(on){saving=on;if(on)saveAll();renderSave()}
+function renderSave(){const t=$('#savetog');t.setAttribute('aria-checked',saving?'true':'false');$('#savebadge').textContent=saving?'On: your progress is saved on this device.':'Off: nothing new is saved this time.'}
+let lastFocus=null,eraseArmed=false;
+function openModal(id,focusId){lastFocus=document.activeElement;$('#'+id).hidden=false;$('#'+focusId).focus()}
+function closeModal(id){$('#'+id).hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+$('#askyes').onclick=()=>{setSaving(true);closeModal('ask')};
+$('#askno').onclick=()=>{setSaving(false);closeModal('ask')};
+$('#setbtn').onclick=()=>{$('#smsg').textContent='';eraseArmed=false;$('#erase').textContent='Erase saved progress';renderSave();openModal('sets','savetog')};
+$('#savetog').onclick=()=>{setSaving(!saving);$('#smsg').textContent=saving?'Saving is on. Everything so far is saved.':'Saving is off. Your progress this time won\u2019t be kept.'};
+$('#erase').onclick=()=>{if(!eraseArmed){eraseArmed=true;$('#erase').textContent='Tap again to erase everything';$('#smsg').textContent='This removes your saved scores, Stardust, avatar, plan and games from this device.';return}
+ try{Object.keys(localStorage).filter(k=>k.startsWith('gg.')).forEach(k=>localStorage.removeItem(k))}catch(e){}
+ eraseArmed=false;$('#erase').textContent='Erase saved progress';saving=false;renderSave();$('#smsg').textContent='Saved progress erased. Saving is off until you turn it back on.'};
+$('#setclose').onclick=()=>closeModal('sets');
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#ask').hidden){setSaving(true);closeModal('ask')}else if(!$('#sets').hidden)closeModal('sets')});
+for(const id of ['ask','sets'])$('#'+id).addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=[...$('#'+id).querySelectorAll('button')];const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
+
+function start(data){renderSave();$('#askyes').focus();syncForm();renderMe();renderWeeks();renderPlans();renderMine();renderAvatar();renderBoard();select((data&&data.sel)||'star');renderGrid()}
 window.claude?.hot?.snapshot?.(()=>({sel:sel&&!sel.test?sel.id:'star'}));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const k in TC)delete TC[k];renderGrid();renderPicks();if(sel&&!R)select(sel.id,sel)});
 if(window.__ggtest)window.__ggtest({ENG,GAMES,SEED,play,select,get R(){return R},loop});
