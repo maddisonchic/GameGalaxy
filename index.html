@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameGalaxy</title>
+<meta name="claude:search" content="GameGalaxy is a mini games app prototype with a space theme: play small browser games in an arcade cabinet, post scores to leaderboards and see the weekly new-game schedule. Players can build their own catch, tap or quiz games and publish them to sell. It shows four plans, from free to $20, that unlock premium games and selling. Similar to an arcade portal or a game maker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#140b2e;--pn:#1f1445;--pn2:#291a58;--ln:#3a2b74;--ink:#f5f1ff;--mut:#bdb2e3;--co:#ff7a59;--co2:#d9563a;--cy:#4fd6e8;--sun:#ffd65a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,4vw,44px);font-weight:600}
+h3{font-size:22px;font-weight:600}
+a{color:var(--cy)}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 18px;font-weight:800;background:var(--co);color:#2a0e05}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--ln)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.small{font-size:13px;color:var(--mut)}
+.lede{color:var(--mut);max-width:62ch;margin:10px 0 0}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln);padding:10px max(5vw,16px)}
+.top .in{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700;color:var(--ink);text-decoration:none}
+.top nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.top nav a{color:var(--mut);text-decoration:none;font-weight:700;padding:10px 12px;border-radius:10px}
+.top nav a:hover{color:var(--ink);background:var(--pn)}
+#chip{background:var(--pn2);color:var(--ink);border:2px solid var(--ln);font-weight:700}
+#chip b{color:var(--sun)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+@media(max-width:880px){.hero{grid-template-columns:minmax(0,1fr)}}
+.cab{background:var(--co);border-radius:30px 30px 18px 18px;padding:12px 14px 16px;box-shadow:inset 0 -10px 0 var(--co2),inset 6px 0 0 #ff9a80,0 24px 50px #05021499}
+.marq{background:#1a0d38;border-radius:18px 18px 8px 8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.marq h1{font-size:clamp(24px,3.2vw,36px);color:var(--sun);font-weight:700}
+.marq span{color:var(--mut);font-size:14px}
+.stage{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#0b0620;border:4px solid #1a0d38}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+#ov{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;padding:20px;background:#0b0620d9}
+#ov[hidden],#qz[hidden]{display:none}
+#ov h3{font-size:clamp(26px,4vw,40px);color:var(--sun)}
+#ov p{margin:0;max-width:40ch;color:var(--ink)}
+#ov .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#ov input{min-height:44px;border-radius:12px;border:2px solid var(--ln);background:var(--pn);color:var(--ink);padding:0 12px;width:12em}
+#ov .big{font:700 clamp(44px,8vw,72px)/1 Fredoka,sans-serif;color:var(--cy)}
+#qz{position:absolute;left:0;right:0;bottom:0;top:16%;display:grid;align-content:center;gap:12px;padding:16px}
+#qz p{margin:0;text-align:center;font:600 clamp(22px,4vw,34px)/1.15 Fredoka,sans-serif}
+#qz div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#qz button{background:var(--pn2);color:var(--ink);border:2px solid var(--ln);min-height:52px;overflow-wrap:anywhere}
+#qz button:hover{border-color:var(--cy)}
+.ctl{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;color:#2a0e05;font-weight:700}
+.ctl button{background:#1a0d38;color:var(--ink)}
+
+.side h3{margin:0 0 10px}
+.shelf{display:grid;gap:8px}
+.gm{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:left;background:var(--pn);color:var(--ink);border:2px solid transparent;padding:10px 12px;min-height:60px;font-weight:600}
+.gm:hover{border-color:var(--ln)}
+.gm.on{border-color:var(--sun);background:var(--pn2)}
+.gm b{display:block;font-family:Fredoka,sans-serif;font-weight:600;font-size:18px;line-height:1.2}
+.gm small{color:var(--mut);font-size:13px}
+.ic{width:38px;height:38px;border-radius:50%;position:relative;overflow:hidden;box-shadow:inset -8px -6px 0 #00000040}
+.ic::after{content:"";position:absolute;left:7px;top:6px;width:10px;height:8px;border-radius:50%;background:#ffffff80}
+.tag{font-size:13px;font-weight:800;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.t-basic{background:#2b4f6b;color:#bff3fb}
+.t-prem{background:var(--sun);color:#3a2800}
+.t-new{background:var(--co);color:#2a0e05}
+.tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.sub{margin:18px 0 8px;font:600 16px Fredoka,sans-serif;color:var(--mut)}
+.mini{margin-top:18px;background:var(--pn);border-radius:16px;padding:14px 16px}
+.mini ol{margin:8px 0 0;padding-left:24px}
+.mini li{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.mini li.me{color:var(--sun);font-weight:800}
+.mini ol{list-style:none;padding:0;counter-reset:r}
+.mini li::before{counter-increment:r;content:counter(r);width:1.6em;color:var(--mut)}
+.mini li span:first-of-type{flex:1}
+
+/* weekly */
+.wk{background:var(--sun);color:#2c1d00}
+.wk .lede{color:#5a4300}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:22px}
+.st{background:#fff3c4;border-radius:14px;padding:12px 14px;border:2px solid transparent}
+.st.now{background:#2c1d00;color:var(--sun)}
+.st.soon{background:transparent;border:2px dashed #8a6a10}
+.st b{display:block;font:600 19px/1.2 Fredoka,sans-serif;margin:4px 0}
+.st small{font-size:13px;font-weight:700;opacity:.8}
+
+/* boards */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;margin-top:18px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;background:var(--pn);color:var(--mut);border:2px solid transparent}
+.tabs button.on{border-color:var(--cy);color:var(--ink)}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);margin-top:12px;align-items:start}
+@media(max-width:760px){.board{grid-template-columns:minmax(0,1fr)}}
+.lead{background:var(--cy);color:#05262c;border-radius:20px;padding:22px}
+.lead .k{font:700 clamp(48px,8vw,80px)/1 Fredoka,sans-serif}
+.lead p{margin:6px 0 0;font-weight:700}
+.rows{display:grid;gap:6px}
+.r{display:grid;grid-template-columns:2em minmax(0,7em) minmax(0,1fr) 3.5em;align-items:center;gap:10px;font-weight:700}
+.r .bar{height:14px;border-radius:7px;background:var(--pn2);overflow:hidden}
+.r .bar i{display:block;height:100%;background:var(--co);border-radius:7px}
+.r.me{color:var(--sun)}.r.me .bar i{background:var(--sun)}
+.r span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.r .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* create */
+.cr{background:var(--pn)}
+.mk{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);margin-top:22px;align-items:start}
+@media(max-width:820px){.mk{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+input[type=text],select,textarea{min-height:44px;border-radius:12px;border:2px solid var(--ln);background:var(--bg);color:var(--ink);padding:8px 12px;width:100%}
+textarea{min-height:130px;resize:vertical;font-size:15px}
+input[type=color]{width:100%;height:44px;border:2px solid var(--ln);border-radius:12px;background:var(--bg);padding:3px}
+input[type=range]{width:100%;accent-color:var(--co);min-height:44px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{display:flex;align-items:center;gap:8px;background:var(--bg);border:2px solid var(--ln);border-radius:12px;padding:0 14px;min-height:44px;font-weight:700}
+.seg input{accent-color:var(--co);width:18px;height:18px}
+.act{display:flex;gap:10px;flex-wrap:wrap}
+#cmsg{min-height:1.5em;margin:0;font-weight:700;color:var(--sun)}
+.rule{background:var(--bg);border-radius:16px;padding:16px 18px}
+.rule ul{margin:8px 0 0;padding-left:20px}
+.mine{display:grid;gap:8px;margin-top:10px}
+.mine div{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:8px 10px;flex-wrap:wrap}
+.mine div b{flex:1;font-family:Fredoka,sans-serif;font-weight:600}
+.mine button{min-height:40px;padding:0 12px}
+
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:22px}
+.pl{background:var(--pn);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px;border:3px solid transparent}
+.pl.cur{border-color:var(--sun)}
+.pl .pr{font:700 44px/1 Fredoka,sans-serif}
+.pl .pr small{font:600 16px Nunito,sans-serif;color:var(--mut)}
+.pl ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;flex:1}
+.pl li{display:flex;gap:8px}
+.pl li i{font-style:normal;width:1.2em;font-weight:800;color:var(--cy)}
+.pl li.no{color:#7d71a8}.pl li.no i{color:#7d71a8}
+.pl.cur button{background:var(--sun)}
+footer{border-top:1px solid var(--ln);color:var(--mut)}
+footer p{margin:0 0 6px;max-width:80ch}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="#play"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="11" fill="#ff7a59"/><path d="M17 6a11 11 0 0 1 0 22a9 11 0 0 0 0-22z" fill="#d9563a"/><ellipse cx="17" cy="18" rx="16" ry="5" fill="none" stroke="#ffd65a" stroke-width="2.5" transform="rotate(-18 17 18)"/></svg>GameGalaxy</a>
+  <nav><a href="#play">Play</a><a href="#weekly">New games</a><a href="#boards">Leaderboards</a><a href="#create">Make a game</a><a href="#plans">Plans</a></nav>
+  <button id="chip" type="button">Plan: <b id="chipn">Free</b></button>
+</div></header>
+
+<main>
+<section class="band" id="play"><div class="in hero">
+  <div>
+    <div class="cab">
+      <div class="marq"><h1 id="gname">Star Catcher</h1><span id="gby">GameGalaxy original</span></div>
+      <div class="stage"><canvas id="cv" width="960" height="720" aria-label="Game screen"></canvas><div id="qz" hidden></div><div id="ov"></div></div>
+      <div class="ctl"><span id="how">Move with the mouse, a finger or the arrow keys</span><button id="rst" type="button">Restart</button></div>
+    </div>
+  </div>
+  <div class="side">
+    <h3>Pick a game</h3>
+    <div class="sub">GameGalaxy games</div><div class="shelf" id="shelf1"></div>
+    <div class="sub">Community games</div><div class="shelf" id="shelf2"></div>
+    <p class="small">The community games and other players' scores are sample content.</p>
+    <div class="mini"><h3 id="mtitle">Top 5</h3><ol id="mini"></ol></div>
+  </div>
+</div></section>
+
+<section class="band wk" id="weekly"><div class="in">
+  <h2>A new game lands every Monday</h2>
+  <p class="lede">GameGalaxy adds one new game each week, so there's always something new on the shelf. Here's the schedule.</p>
+  <div class="steps" id="steps"></div>
+</div></section>
+
+<section class="band" id="boards"><div class="in">
+  <h2>Leaderboards</h2>
+  <p class="lede">Every game has its own leaderboard. Finish a round, type your name and save your score to see where you rank.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="board">
+    <div class="lead"><div class="small" style="color:#05262c;font-weight:700" id="lgame"></div><div class="k" id="ltop"></div><p id="lwho"></p></div>
+    <div class="rows" id="rows"></div>
+  </div>
+</div></section>
+
+<section class="band cr" id="create"><div class="in">
+  <h2>Make a game</h2>
+  <p class="lede">Choose a game type, give it your own name, colour and speed, then test it. On a paid plan you can publish it to sell to other players.</p>
+  <div class="mk">
+    <form id="mkf" autocomplete="off">
+      <div class="two">
+        <label>Game name<input type="text" id="f-name" maxlength="28" value="Bubble Rush" required></label>
+        <label>Game type<select id="f-type"><option value="catch">Catch: grab what falls</option><option value="tap">Tap: hit targets fast</option><option value="quiz">Quiz: your own questions</option></select></label>
+      </div>
+      <div class="two">
+        <label>Main colour<input type="color" id="f-col" value="#ff8fc8"></label>
+        <label>Speed <span class="small" id="f-spv">Normal</span><input type="range" id="f-sp" min="1" max="3" step="1" value="2"></label>
+      </div>
+      <label id="qwrap" hidden>Questions, one per line: question | right answer | wrong | wrong | wrong
+        <textarea id="f-qs">Which planet is the biggest? | Jupiter | Mars | Venus | Earth
+How many moons does Earth have? | 1 | 2 | 0 | 4
+What is the closest star to Earth? | The Sun | Sirius | Polaris | Vega</textarea></label>
+      <div class="two">
+        <div><div style="font-weight:700;margin-bottom:6px">Game level</div><div class="seg"><label><input type="radio" name="tier" value="basic" checked>Basic</label><label><input type="radio" name="tier" value="premium">Premium</label></div></div>
+        <label>Price<select id="f-pr"><option value="0">Free to play</option><option value="0.99">$0.99</option><option value="1.99" selected>$1.99</option><option value="2.99">$2.99</option><option value="4.99">$4.99</option></select></label>
+      </div>
+      <div class="act"><button type="button" class="ghost" id="test">Test play</button><button type="submit">Publish game</button></div>
+      <p id="cmsg" role="status"></p>
+    </form>
+    <div>
+      <div class="rule"><h3>Who can publish</h3><ul>
+        <li>Anyone can build and test-play a game.</li>
+        <li>Publishing and selling a basic game needs Maker ($10) or higher.</li>
+        <li>Publishing and selling a premium game needs Galaxy Pro ($20).</li>
+        <li>Premium games can only be played on Player Plus ($15) or Galaxy Pro ($20).</li></ul>
+        <p class="small" id="yourplan"></p></div>
+      <h3 style="margin-top:20px">Your games</h3>
+      <div class="mine" id="mine"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="plans"><div class="in">
+  <h2>Plans</h2>
+  <p class="lede">Free players can play every basic game. Paid plans let you sell games and play premium ones. Prices are per month.</p>
+  <div class="plans" id="plist"></div>
+  <p class="small" style="margin-top:12px">Demo only: switching plans here doesn't charge anything.</p>
+</div></section>
+</main>
+
+<footer class="band"><div class="in">
+  <p><b style="color:var(--ink)">GameGalaxy prototype.</b> Payments, accounts and shared leaderboards need a real backend. For now, scores, plans and the games you make are saved in this browser only.</p>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('gg.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('gg.'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- plans ---------- */
+const PERKS=['Play basic games','Sell basic games','Play premium games','Sell premium games'];
+const PLANS=[{n:'Free',p:0,k:1},{n:'Maker',p:10,k:2},{n:'Player Plus',p:15,k:3},{n:'Galaxy Pro',p:20,k:4}];
+const HAS=[[0],[0,1],[0,1,2],[0,1,2,3]];
+let plan=store.get('plan',0);
+const can=i=>HAS[plan].includes(i); // 1 sell basic, 2 play premium, 3 sell premium
+
+/* ---------- games ---------- */
+const BUILT=[
+{id:'star',name:'Star Catcher',type:'catch',tier:'basic',color:'#ffd65a',speed:1,w:-5,desc:'Slide your rocket to catch falling stars and dodge the rocks.'},
+{id:'comet',name:'Comet Tap',type:'tap',tier:'basic',color:'#4fd6e8',speed:1,w:-4,desc:'Tap the comets before they burn out. Miss three and the round ends.'},
+{id:'orbit',name:'Orbit Memory',type:'memory',tier:'basic',color:'#9d8cff',w:-3,desc:'Flip the cards and match every planet pair in as few moves as you can.'},
+{id:'math',name:'Meteor Math',type:'math',tier:'basic',color:'#ff7a59',w:-2,desc:'Answer as many sums as you can in 45 seconds. Three wrong answers ends it.'},
+{id:'hop',name:'Rocket Hop',type:'hop',tier:'premium',color:'#ff8fc8',w:-1,desc:'Fire the booster to slip your rocket through the gaps in the asteroid walls.'},
+{id:'trail',name:'Nebula Trail',type:'snake',tier:'premium',color:'#c6ff6b',w:0,desc:'Steer the glowing trail to collect crystals. It grows with each one, so don’t run into yourself.'}];
+const SOON=[{name:'Moon Miner',tier:'basic'},{name:'Gravity Golf',tier:'premium'},{name:'Solar Sprint',tier:'basic'}];
+const SEED=[
+{id:'c1',name:'Jelly Drop',type:'catch',tier:'basic',color:'#ff8fc8',speed:1,price:0,by:'pixelpip',desc:'Catch the jelly stars as they wobble down.'},
+{id:'c2',name:'Firefly Flash',type:'tap',tier:'basic',color:'#c6ff6b',speed:2,price:0.99,by:'lumi.makes',desc:'Tap the fireflies before they blink out.'},
+{id:'c3',name:'Planet Quiz',type:'quiz',tier:'premium',color:'#4fd6e8',speed:1,price:1.99,by:'astro_kit',desc:'How well do you know the solar system?',
+ qs:[{q:'Which planet has the most famous rings?',a:['Saturn','Mars','Mercury','Venus']},{q:'Which planet is called the Red Planet?',a:['Mars','Jupiter','Neptune','Uranus']},{q:'Which planet is closest to the Sun?',a:['Mercury','Venus','Earth','Mars']},{q:'What is the hottest planet?',a:['Venus','Mercury','Mars','Jupiter']},{q:'Which planet spins on its side?',a:['Uranus','Saturn','Earth','Neptune']}]}];
+let mine=store.get('mine',[]);
+let owned=store.get('owned',[]);
+const all=()=>[...BUILT,...SEED,...mine];
+const byId=id=>all().find(g=>g.id===id);
+const HOW={catch:'Move with the mouse, a finger or the arrow keys',tap:'Tap or click each comet before its ring runs out',memory:'Tap two cards to flip them',math:'Tap the right answer',quiz:'Tap the right answer',hop:'Tap, click or press space to boost',snake:'Arrow keys, or tap the side of the screen you want to turn towards'};
+const money=p=>'$'+Number(p).toFixed(2);
+
+/* ---------- dates for weekly drops ---------- */
+const now=new Date();
+const mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7));
+const wd=w=>new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+7*w).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+
+/* ---------- leaderboards ---------- */
+let scores=store.get('scores',{});
+let myName=store.get('name','');
+const NAMES=['Nova','Kip','Zara','Jett','Lumi','Ozzy','Pix'];
+const BASE={catch:42,tap:34,memory:760,math:19,hop:16,snake:24,quiz:5};
+function samples(g){let h=7;for(const c of g.id)h=(h*31+c.charCodeAt(0))>>>0;const b=g.qs?g.qs.length:BASE[g.type];
+ return NAMES.map((n,i)=>{h=(h*1103515245+12345)>>>0;return{n,s:Math.max(1,Math.round(b*(1.15-i*.11))+(h%3)-1)}})}
+function board(g){return[...samples(g),...(scores[g.id]||[]).map(r=>({...r,me:1}))].sort((a,b)=>b.s-a.s)}
+
+/* ---------- canvas & drawing ---------- */
+const cv=$('#cv'),x=cv.getContext('2d'),W=480,H=360;x.scale(2,2);
+const STARS=Array.from({length:70},()=>[Math.random()*W,Math.random()*H,Math.random()*1.4+.3]);
+function circ(cx,cy,r,c){x.fillStyle=c;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
+function rr(a,b,w,h,r,c){x.fillStyle=c;x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h);x.fill()}
+function bg(){x.fillStyle='#0b0620';x.fillRect(0,0,W,H);
+ for(const[a,b,r]of STARS){x.globalAlpha=.25+r/2.2;circ(a,b,r,'#fff')}x.globalAlpha=1;
+ x.save();x.beginPath();x.arc(W-30,H+40,120,0,7);x.clip();circ(W-30,H+40,120,'#22164f');circ(W-48,H+24,104,'#2f1f68');x.restore();
+ circ(60,70,18,'#1d1446');circ(55,65,14,'#261a57')}
+function star(cx,cy,r,c){x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;x.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q)}x.closePath();x.fillStyle=c;x.fill();circ(cx-r*.18,cy-r*.22,r*.18,'#ffffffaa')}
+function rock(cx,cy,r){circ(cx,cy,r,'#4f416a');circ(cx-r*.15,cy-r*.15,r*.8,'#8b7aa8');circ(cx+r*.2,cy-r*.25,r*.22,'#5b4c75');circ(cx-r*.32,cy+r*.18,r*.16,'#5b4c75')}
+function ship(cx,cy,c){x.fillStyle='#ffd65a';x.beginPath();x.moveTo(cx-6,cy+15);x.lineTo(cx,cy+25+Math.random()*7);x.lineTo(cx+6,cy+15);x.fill();
+ x.fillStyle='#ff7a59';x.beginPath();x.moveTo(cx-9,cy+1);x.lineTo(cx-19,cy+18);x.lineTo(cx-7,cy+14);x.fill();x.beginPath();x.moveTo(cx+9,cy+1);x.lineTo(cx+19,cy+18);x.lineTo(cx+7,cy+14);x.fill();
+ x.fillStyle='#f4f0ff';x.beginPath();x.ellipse(cx,cy,11,20,0,0,7);x.fill();x.fillStyle='#cdc3ec';x.beginPath();x.ellipse(cx+4,cy+2,6,16,0,0,7);x.fill();
+ circ(cx,cy-4,5.5,'#1a0d38');circ(cx,cy-4,4,c);circ(cx-1.5,cy-5.5,1.4,'#fff')}
+function comet(cx,cy,r,c,f){x.globalAlpha=.35;x.strokeStyle=c;x.lineWidth=r*.9;x.lineCap='round';x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+r*1.9,cy-r*1.9);x.stroke();x.globalAlpha=1;
+ circ(cx,cy,r,c);circ(cx-r*.2,cy-r*.2,r*.45,'#fff');x.strokeStyle='#ffffffcc';x.lineWidth=3;x.beginPath();x.arc(cx,cy,r+7,-Math.PI/2,-Math.PI/2+Math.PI*2*f);x.stroke()}
+function wall(cx,y0,y1){if(y1-y0<2)return;rr(cx-30,y0,60,y1-y0,12,'#4f416a');rr(cx-30,y0,40,y1-y0,12,'#8b7aa8');for(let y=y0+20;y<y1-12;y+=46){circ(cx-8,y,7,'#5b4c75');circ(cx+12,y+22,5,'#5b4c75')}}
+function hud(l,r){x.fillStyle='#fff';x.font='600 18px Fredoka, sans-serif';x.textAlign='left';x.fillText(l,14,26);if(r){x.textAlign='right';x.fillText(r,W-14,26)}}
+
+/* ---------- engines ---------- */
+let R=null,raf=0,last=0;
+const lives=()=>'Lives '+'● '.repeat(Math.max(0,R.lives)).trim();
+const ENG={
+catch(g){const sp=g.speed||1;let px=W/2,it=[],cd=0;const k={};
+ return{step(dt){const d=(k.ArrowLeft||k.a?-1:0)+(k.ArrowRight||k.d?1:0);px=Math.max(20,Math.min(W-20,px+d*340*dt));
+  cd-=dt;if(cd<=0){cd=Math.max(.28,.8-R.t*.008)/sp;it.push({x:20+Math.random()*(W-40),y:-20,v:(95+R.t*2.2)*sp*(.8+Math.random()*.4),bad:Math.random()<.27})}
+  for(const o of it){o.y+=o.v*dt;if(!o.hit&&o.y>H-62&&o.y<H-18&&Math.abs(o.x-px)<28){o.hit=1;if(o.bad){R.lives--;R.fl=.25}else R.score++}}
+  it=it.filter(o=>!o.hit&&o.y<H+30);if(R.lives<=0)end()},
+ draw(){bg();for(const o of it)o.bad?rock(o.x,o.y,15):star(o.x,o.y,14,g.color);ship(px,H-44,g.color);hud('Score '+R.score,lives())},
+ move(a){px=Math.max(20,Math.min(W-20,a))},down(a){this.move(a)},key(n,d){k[n]=d}}},
+tap(g){const sp=g.speed||1;let ts=[],cd=.3;
+ return{step(dt){cd-=dt;if(cd<=0&&ts.length<3){cd=Math.max(.35,.95-R.t*.012)/sp;ts.push({x:45+Math.random()*(W-90),y:70+Math.random()*(H-110),a:0,life:Math.max(.9,1.9-R.t*.014)/sp})}
+  for(const o of ts){o.a+=dt;if(o.a>o.life&&!o.hit){o.gone=1;R.lives--;R.fl=.25}}ts=ts.filter(o=>!o.hit&&!o.gone);if(R.lives<=0)end()},
+ draw(){bg();for(const o of ts){const f=1-o.a/o.life;comet(o.x,o.y,15+11*f,g.color,f)}hud('Score '+R.score,lives())},
+ down(a,b){for(const o of ts)if(Math.hypot(a-o.x,b-o.y)<34){o.hit=1;R.score++;return}}}},
+hop(g){let y=H/2,vy=-220,cols=[],cd=.4;const boost=()=>{vy=-285};
+ return{step(dt){vy+=800*dt;y+=vy*dt;cd-=dt;if(cd<=0){cd=1.55;const gap=Math.max(110,140-R.score*2);cols.push({x:W+30,top:50+Math.random()*(H-100-gap),gap})}
+  for(const c of cols){c.x-=(150+R.score*3)*dt;if(!c.p&&c.x<70){c.p=1;R.score++}if(Math.abs(c.x-100)<40&&(y-11<c.top||y+11>c.top+c.gap))end()}
+  cols=cols.filter(c=>c.x>-40);if(y>H-8||y<8)end()},
+ draw(){bg();for(const c of cols){wall(c.x,0,c.top);wall(c.x,c.top+c.gap,H)}x.save();x.translate(100,y);x.rotate(Math.PI/2+Math.max(-.5,Math.min(.7,vy/480)));x.scale(.8,.8);ship(0,0,g.color);x.restore();hud('Score '+R.score)},
+ down:boost,key(n,d){if(d&&(n===' '||n==='ArrowUp'||n==='w'))boost()}}},
+snake(g){const C=20,cw=W/C,ch=H/C;let s=[[6,9],[5,9],[4,9]],d=[1,0],nd=[1,0],acc=0,food=place();
+ function place(){let p;do p=[Math.floor(Math.random()*cw),Math.floor(Math.random()*ch)];while(s.some(q=>q[0]===p[0]&&q[1]===p[1]));return p}
+ const turn=(a,b)=>{if(a!==-d[0]||b!==-d[1])nd=[a,b]};
+ const KEYS={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
+ return{step(dt){acc+=dt;const tick=Math.max(.07,.13-R.score*.002);while(acc>tick&&!R.over){acc-=tick;d=nd;const h=[s[0][0]+d[0],s[0][1]+d[1]];
+   if(h[0]<0||h[1]<0||h[0]>=cw||h[1]>=ch||s.some(q=>q[0]===h[0]&&q[1]===h[1])){end();return}
+   s.unshift(h);if(h[0]===food[0]&&h[1]===food[1]){R.score++;food=place()}else s.pop()}},
+ draw(){bg();const fx=food[0]*C+C/2,fy=food[1]*C+C/2;x.fillStyle='#4fd6e8';x.beginPath();x.moveTo(fx,fy-9);x.lineTo(fx+7,fy);x.lineTo(fx,fy+9);x.lineTo(fx-7,fy);x.fill();circ(fx-2,fy-3,2,'#fff');
+  s.forEach((q,i)=>{x.globalAlpha=Math.max(.35,1-i/(s.length+6));circ(q[0]*C+C/2,q[1]*C+C/2,i?8:10,g.color)});x.globalAlpha=1;
+  const hx=s[0][0]*C+C/2,hy=s[0][1]*C+C/2;circ(hx+d[0]*3-d[1]*4,hy+d[1]*3+d[0]*4,2.4,'#1a0d38');circ(hx+d[0]*3+d[1]*4,hy+d[1]*3-d[0]*4,2.4,'#1a0d38');hud('Crystals '+R.score)},
+ key(n,dn){if(dn&&KEYS[n])turn(...KEYS[n])},
+ down(a,b){const hx=s[0][0]*C+C/2,hy=s[0][1]*C+C/2,dx=a-hx,dy=b-hy;if(d[0]!==0)turn(0,dy<0?-1:1);else turn(dx<0?-1:1,0);void dy}}},
+memory(){const P=['#ff7a59','#4fd6e8','#ffd65a','#c6ff6b','#ff8fc8','#9d8cff','#f4f0ff','#5ad19a'];
+ const cards=[...P,...P].map(c=>({c,up:0,ok:0})).sort(()=>Math.random()-.5);let open=[],moves=0,wait=0;
+ const pos=i=>[25+(i%4)*110,44+Math.floor(i/4)*78];
+ return{step(dt){if(wait>0){wait-=dt;if(wait<=0){open.forEach(c=>c.up=0);open=[]}}},
+ draw(){bg();cards.forEach((c,i)=>{const[a,b]=pos(i);if(c.up||c.ok){x.globalAlpha=c.ok?.55:1;rr(a,b,100,68,10,'#f4f0ff');circ(a+50,b+34,19,c.c);x.save();x.beginPath();x.arc(a+50,b+34,19,0,7);x.clip();circ(a+58,b+40,18,'#00000030');x.restore();
+   x.strokeStyle='#1a0d38';x.lineWidth=2.5;x.beginPath();x.ellipse(a+50,b+34,30,8,-.3,0,7);x.stroke();x.globalAlpha=1}
+   else{rr(a,b,100,68,10,'#ff7a59');rr(a,b,100,58,10,'#ff9a80');star(a+50,b+30,13,'#ffd65a')}});
+  hud('Moves '+moves,Math.floor(R.t)+'s')},
+ down(a,b){if(wait>0)return;const i=cards.findIndex((c,j)=>{const[p,q]=pos(j);return a>=p&&a<=p+100&&b>=q&&b<=q+68});const c=cards[i];if(!c||c.up||c.ok)return;
+  c.up=1;open.push(c);if(open.length<2)return;moves++;
+  if(open[0].c===open[1].c){open.forEach(o=>{o.ok=1;o.up=0});open=[];if(cards.every(o=>o.ok)){R.score=Math.max(50,1000-moves*15-Math.floor(R.t)*5);end()}}else wait=.75}}},
+quiz(g){const math=g.type==='math',qs=g.qs||[];let q=null,i=0,left=math?45:Math.max(20,qs.length*12),tot=left;const qz=$('#qz');
+ const r=n=>Math.floor(Math.random()*n);
+ function next(){if(math){let a=1+r(12),b=1+r(12);const op=['+','−','×'][r(3)];if(op==='−'&&b>a)[a,b]=[b,a];const ans=op==='+'?a+b:op==='×'?a*b:a-b;
+   const o=new Set([ans]);while(o.size<4)o.add(Math.max(0,ans+r(11)-5));q={t:a+' '+op+' '+b+' = ?',ans:String(ans),o:[...o].map(String).sort(()=>Math.random()-.5)}}
+  else{if(i>=qs.length){R.score+=0;end();return}const z=qs[i++];q={t:z.q,ans:z.a[0],o:[...z.a].sort(()=>Math.random()-.5)}}
+  qz.hidden=false;qz.innerHTML='<p>'+esc(q.t)+'</p><div>'+q.o.map(v=>'<button type="button" data-o="'+esc(v)+'">'+esc(v)+'</button>').join('')+'</div>'}
+ return{init:next,step(dt){left-=dt;if(left<=0)end()},
+ draw(){bg();rr(14,40,W-28,10,5,'#291a58');rr(14,40,(W-28)*Math.max(0,left/tot),10,5,left<10?'#ff7a59':'#4fd6e8');hud((math?'Score ':'Correct ')+R.score,lives())},
+ pick(v){if(v===q.ans)R.score++;else{R.lives--;R.fl=.25}if(R.lives<=0)end();else next()}}}};
+ENG.math=ENG.quiz;
+
+function stop(){cancelAnimationFrame(raf);$('#qz').hidden=true;R=null}
+function play(g){stop();R={g,score:0,lives:3,t:0,over:0,fl:0};R.eng=ENG[g.type](g);$('#ov').hidden=true;R.eng.init&&R.eng.init();last=performance.now();raf=requestAnimationFrame(loop)}
+function loop(t){if(!R||R.over)return;const dt=Math.min(.05,(t-last)/1000);last=t;R.t+=dt;R.eng.step(dt);if(!R)return;R.eng.draw();
+ if(R.fl>0){R.fl-=dt;x.fillStyle='rgba(255,90,80,.22)';x.fillRect(0,0,W,H)}if(!R.over)raf=requestAnimationFrame(loop)}
+function end(){if(!R||R.over)return;R.over=1;$('#qz').hidden=true;const r=R;setTimeout(()=>{if(R===r)show('over')},60)}
+
+const goTo=id=>document.getElementById(id).scrollIntoView();
+/* ---------- overlay ---------- */
+let sel=null;
+function show(kind){const g=sel,ov=$('#ov');let h='';
+ if(kind==='start')h='<h3>'+esc(g.name)+'</h3><p>'+esc(g.desc||'A community game.')+'</p><div class="row"><button type="button" data-a="go">Play</button></div>';
+ if(kind==='locked')h='<h3>Premium game</h3><p>'+esc(g.name)+' is a premium game. Play it with Player Plus ($15) or Galaxy Pro ($20).</p><div class="row"><button type="button" data-a="plans">See plans</button></div>';
+ if(kind==='buy')h='<h3>'+esc(g.name)+'</h3><p>Made by '+esc(g.by)+'. '+esc(g.desc||'')+'</p><div class="row"><button type="button" data-a="buy">Buy for '+money(g.price)+'</button></div><p class="small">Demo: no charge is made.</p>';
+ if(kind==='over'){const s=R?R.score:0;h='<p>'+(g.test?'Test run finished':'Round over')+'</p><div class="big">'+s+'</div>'+
+  (g.test?'<p>Publish your game to give it a leaderboard.</p><div class="row"><button type="button" data-a="go">Play again</button></div>'
+  :'<div class="row"><input type="text" id="nm" maxlength="14" placeholder="Your name" aria-label="Your name" value="'+esc(myName)+'"><button type="button" data-a="save">Save score</button></div><div class="row"><button type="button" class="ghost" data-a="go">Play again</button></div>')}
+ ov.innerHTML=h;ov.hidden=false}
+$('#ov').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='go')play(sel);
+ if(a==='plans')goTo('plans');
+ if(a==='buy'){owned.push(sel.id);store.set('owned',owned);select(sel.id)}
+ if(a==='save'){const n=($('#nm').value||'').trim().slice(0,14)||'Player';myName=n;store.set('name',n);const s=R?R.score:0;
+  (scores[sel.id]=scores[sel.id]||[]).push({n,s});store.set('scores',scores);const rank=board(sel).findIndex(r=>r.me&&r.n===n&&r.s===s)+1;
+  b.parentElement.outerHTML='<p><b>Saved.</b> You’re number '+rank+' on the '+esc(sel.name)+' leaderboard.</p>';renderMini();bTab=sel.id;renderBoard()}});
+$('#ov').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nm')$('#ov [data-a=save]').click()});
+$('#qz').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(b&&R&&R.eng.pick&&!R.over)R.eng.pick(b.dataset.o)});
+
+function canPlay(g){if(g.tier==='premium'&&!can(2)&&!g.test&&!g.mine)return'locked';if(g.price>0&&!owned.includes(g.id)&&!g.mine&&!g.test)return'buy';return'start'}
+function select(id,g){stop();sel=g||byId(id)||BUILT[0];$('#gname').textContent=sel.name;$('#gby').textContent=sel.test?'Test play':sel.by?'by '+sel.by:'GameGalaxy original';
+ $('#how').textContent=HOW[sel.type];bg();x.globalAlpha=.6;sel.type==='catch'?ship(W/2,H-44,sel.color):star(W/2,H/2,40,sel.color);x.globalAlpha=1;show(canPlay(sel));renderShelf();renderMini()}
+
+/* ---------- input ---------- */
+const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+cv.addEventListener('pointerdown',e=>{if(R&&!R.over&&R.eng.down){e.preventDefault();R.eng.down(...at(e))}});
+cv.addEventListener('pointermove',e=>{if(R&&!R.over&&R.eng.move)R.eng.move(...at(e))});
+const GAMEKEYS=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','w','a','s','d'];
+addEventListener('keydown',e=>{if(!R||R.over||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(GAMEKEYS.includes(e.key)){e.preventDefault();R.eng.key&&R.eng.key(e.key,true)}});
+addEventListener('keyup',e=>{if(R&&R.eng.key)R.eng.key(e.key,false)});
+$('#rst').onclick=()=>select(sel.id,sel);
+$('#chip').onclick=()=>goTo('plans');
+
+/* ---------- renderers ---------- */
+function card(g){const st=canPlay(g),tags=[];
+ if(g.w===0)tags.push('<span class="tag t-new">New</span>');
+ tags.push(g.tier==='premium'?'<span class="tag t-prem">Premium</span>':'<span class="tag t-basic">Basic</span>');
+ const sub=g.by?(g.mine?'Your game':'by '+esc(g.by))+(g.price>0?' · '+(owned.includes(g.id)||g.mine?'owned':money(g.price)):''):(st==='locked'?'Needs Player Plus':'Free with every plan');
+ return'<button type="button" class="gm'+(sel&&sel.id===g.id?' on':'')+'" data-g="'+esc(g.id)+'"><span class="ic" style="background:'+esc(g.color)+'"></span><span><b>'+esc(g.name)+'</b><small>'+sub+'</small></span><span class="tags">'+tags.join('')+'</span></button>'}
+function renderShelf(){$('#shelf1').innerHTML=BUILT.map(card).join('');$('#shelf2').innerHTML=[...SEED,...mine].map(card).join('')}
+document.querySelector('.side').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)select(b.dataset.g)});
+function renderMini(){const g=sel.test?null:sel;$('#mtitle').textContent=g?'Top 5: '+g.name:'Top 5';
+ $('#mini').innerHTML=g?board(g).slice(0,5).map(r=>'<li class="'+(r.me?'me':'')+'"><span>'+esc(r.n)+'</span><span>'+r.s+'</span></li>').join(''):'<li><span>Test games have no leaderboard</span></li>'}
+let bTab='star';
+function renderBoard(){const gs=all(),g=byId(bTab)||BUILT[0];
+ $('#tabs').innerHTML=gs.map(o=>'<button type="button" data-t="'+esc(o.id)+'" class="'+(o.id===g.id?'on':'')+'">'+esc(o.name)+'</button>').join('');
+ const b=board(g).slice(0,10),top=b[0],mx=top.s||1;
+ $('#lgame').textContent=g.name+' high score';$('#ltop').textContent=top.s;$('#lwho').textContent=top.me?'That’s your score. Nice!':'Held by '+top.n+'. Can you beat it?';
+ $('#rows').innerHTML=b.map((r,i)=>'<div class="r'+(r.me?' me':'')+'"><span>'+(i+1)+'</span><span class="nm">'+esc(r.n)+'</span><span class="bar"><i style="width:'+Math.round(r.s/mx*100)+'%"></i></span><span>'+r.s+'</span></div>').join('')}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){bTab=b.dataset.t;renderBoard()}});
+function renderWeeks(){const w=[...BUILT.map(g=>({name:g.name,tier:g.tier,w:g.w})),...SOON.map((g,i)=>({...g,w:i+1}))];
+ $('#steps').innerHTML=w.map(g=>'<div class="st'+(g.w===0?' now':g.w>0?' soon':'')+'"><small>'+(g.w===0?'New this week · ':g.w>0?'Coming ':'')+wd(g.w)+'</small><b>'+esc(g.name)+'</b><small>'+(g.tier==='premium'?'Premium':'Basic')+'</small></div>').join('')}
+function renderPlans(){$('#plist').innerHTML=PLANS.map((p,i)=>'<div class="pl'+(i===plan?' cur':'')+'"><h3>'+p.n+'</h3><div class="pr">$'+p.p+'<small>'+(p.p?' / month':'')+'</small></div><ul>'+
+  PERKS.map((t,j)=>'<li class="'+(HAS[i].includes(j)?'':'no')+'"><i>'+(HAS[i].includes(j)?'✓':'–')+'</i>'+t+'</li>').join('')+'<li><i>✓</i>Leaderboards</li></ul><button type="button" data-p="'+i+'">'+(i===plan?'Your plan':'Switch to '+p.n)+'</button></div>').join('');
+ $('#chipn').textContent=PLANS[plan].n;
+ $('#yourplan').textContent='You’re on '+PLANS[plan].n+'. '+(can(3)?'You can publish basic and premium games.':can(1)?'You can publish basic games.':'You can build and test games, but not publish them yet.')}
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;plan=+b.dataset.p;store.set('plan',plan);renderPlans();select(sel.id,sel)});
+
+/* ---------- maker ---------- */
+const SPN=['','Relaxed','Normal','Fast'];
+function readForm(){const type=$('#f-type').value,qs=$('#f-qs').value.split('\n').map(l=>l.split('|').map(s=>s.trim()).filter(Boolean)).filter(p=>p.length>=3).map(p=>({q:p[0],a:p.slice(1,5)}));
+ return{name:$('#f-name').value.trim()||'My game',type,color:$('#f-col').value,speed:[0,.8,1,1.35][+$('#f-sp').value],tier:document.querySelector('input[name=tier]:checked').value,price:+$('#f-pr').value,qs:type==='quiz'?qs:undefined,desc:'Made in the GameGalaxy maker.'}}
+function syncForm(){$('#qwrap').hidden=$('#f-type').value!=='quiz';$('#f-spv').textContent=SPN[$('#f-sp').value]}
+$('#f-type').onchange=syncForm;$('#f-sp').oninput=syncForm;
+function check(f){if(f.type==='quiz'&&f.qs.length<1)return'Add at least one question line with a right answer and two wrong ones.';return''}
+$('#test').onclick=()=>{const f=readForm(),m=check(f);$('#cmsg').textContent=m;if(m)return;select('test',{...f,id:'test',test:1});goTo('play')};
+$('#mkf').addEventListener('submit',e=>{e.preventDefault();const f=readForm();let m=check(f);
+ if(!m&&f.tier==='premium'&&!can(3))m='Publishing premium games needs Galaxy Pro ($20). You can still test it, or switch it to Basic.';
+ if(!m&&!can(1))m='Publishing games needs Maker ($10) or higher. You can still test-play it.';
+ $('#cmsg').textContent=m;if(m)return;
+ const g={...f,id:'m'+Date.now().toString(36),by:myName||'You',mine:1};mine.push(g);store.set('mine',mine);renderMine();renderShelf();renderBoard();
+ $('#cmsg').textContent=g.name+' is published'+(g.price>0?' and on sale for '+money(g.price):' and free to play')+'.'});
+function renderMine(){$('#mine').innerHTML=mine.length?mine.map(g=>'<div><span class="ic" style="background:'+esc(g.color)+'"></span><b>'+esc(g.name)+'</b><span class="tag '+(g.tier==='premium'?'t-prem':'t-basic')+'">'+(g.tier==='premium'?'Premium':'Basic')+'</span><span class="small">'+(g.price>0?money(g.price):'Free')+'</span><button type="button" class="ghost" data-play="'+esc(g.id)+'">Play</button><button type="button" class="ghost" data-del="'+esc(g.id)+'">Delete</button></div>').join(''):'<p class="small">Games you publish show up here and on the Community shelf.</p>'}
+$('#mine').addEventListener('click',e=>{const p=e.target.closest('[data-play]'),d=e.target.closest('[data-del]');
+ if(p){select(p.dataset.play);goTo('play')}
+ if(d){mine=mine.filter(g=>g.id!==d.dataset.del);store.set('mine',mine);renderMine();renderShelf();if(sel&&sel.id===d.dataset.del)select('star');if(bTab===d.dataset.del)bTab='star';renderBoard()}});
+
+/* ---------- boot ---------- */
+function start(data){syncForm();renderWeeks();renderPlans();renderMine();renderBoard();select((data&&data.sel)||'star')}
+window.claude?.hot?.snapshot?.(()=>({sel:sel&&!sel.test?sel.id:'star'}));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(sel&&!R)select(sel.id,sel)});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
